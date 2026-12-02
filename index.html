@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WAR HUNTER-X | Official 3D Open World Action RPG</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- 1. CINEMATIC INTRO & STORY PROLOGUE -->
+  <div id="intro-screen" class="overlay-screen active">
+    <div class="intro-backdrop"></div>
+    <div class="intro-content">
+      <div class="emblem-crest pulse-glow">
+        <svg viewBox="0 0 120 120" width="88" height="88">
+          <defs>
+            <linearGradient id="crestGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FF3B30"/>
+              <stop offset="50%" stop-color="#FF9500"/>
+              <stop offset="100%" stop-color="#5856D6"/>
+            </linearGradient>
+          </defs>
+          <polygon points="60,6 110,32 102,92 60,116 18,92 10,32" fill="rgba(255,255,255,0.06)" stroke="url(#crestGrad)" stroke-width="3.5"/>
+          <path d="M60 22 L76 58 L60 98 L44 58 Z" fill="url(#crestGrad)"/>
+          <circle cx="60" cy="58" r="10" fill="#FFFFFF"/>
+        </svg>
+      </div>
+
+      <p class="studio-tag">WAR HUNTER-X INTERACTIVE PRESENTS</p>
+      <h1 class="intro-logo">WAR HUNTER<span>-X</span></h1>
+
+      <div class="story-card ios-glass">
+        <span class="story-chapter">PROLOGUE • THE SHATTERED SUN</span>
+        <p id="intro-story-text">
+          Seribu tahun lalu, Gerbang Abyssal pecah dan menumpahkan lautan magma ke Benua Aethelgard. 
+          Para ksatria terakhir membentuk Ordo <b>WAR HUNTER-X</b>—pemburu bayangan yang menempa jiwa mereka dengan api abadi untuk merebut kembali cahaya dunia.
+        </p>
+        <div class="intro-actions">
+          <button id="btn-enter-menu" class="ios-btn vibrant-blue">MASUK KE DUNIA GAME</button>
+        </div>
+      </div>
+
+      <footer class="dev-copyright">
+        © 2026 <strong>WAR HUNTER-X</strong> Development Team. All Rights Reserved.
+      </footer>
+    </div>
+  </div>
+
+  <!-- 2. MAIN MENU (Full Color iOS Style + 3D Live Character Preview) -->
+  <div id="main-menu" class="overlay-screen hidden">
+    <div class="menu-vignette"></div>
+    <div class="menu-wrapper">
+      <!-- Top Bar Account & Copyright -->
+      <div class="menu-topbar">
+        <div class="account-chip ios-glass" id="btn-open-profile">
+          <div class="avatar-badge" id="menu-avatar-icon">⚔️</div>
+          <div class="account-meta">
+            <strong id="menu-player-name">Ashen Hunter</strong>
+            <span id="menu-player-sub">Lv.1 • Male Hunter • Edit Profil</span>
+          </div>
+          <span class="chip-arrow">✎</span>
+        </div>
+
+        <div class="copyright-pill ios-glass">
+          <span>Dev: <b>WAR HUNTER-X</b></span>
+        </div>
+      </div>
+
+      <!-- Left Navigation -->
+      <div class="menu-left-col">
+        <div class="brand-block">
+          <div class="inline-emblem">
+            <svg viewBox="0 0 40 40" width="34" height="34">
+              <circle cx="20" cy="20" r="18" fill="none" stroke="#FF9500" stroke-width="2.5"/>
+              <path d="M20 6 L27 20 L20 34 L13 20 Z" fill="#FF3B30"/>
+            </svg>
+            <span>OFFICIAL PC EDITION</span>
+          </div>
+          <h1 class="hero-title">WAR HUNTER<span>-X</span></h1>
+        </div>
+
+        <nav class="main-nav ios-glass">
+          <button id="btn-start" class="ios-btn vibrant-gradient">
+            <span class="btn-icon">▶</span>
+            <div>
+              <strong>MULAI PETUALANGAN</strong>
+              <small>Jelajahi Open World 3D</small>
+            </div>
+          </button>
+
+          <button id="btn-continue" class="ios-btn" disabled>
+            <span class="btn-icon">↻</span>
+            <div>
+              <strong>LANJUTKAN (CONTINUE)</strong>
+              <small id="continue-info">Belum ada data tersimpan</small>
+            </div>
+          </button>
+
+          <button id="btn-wardrobe" class="ios-btn">
+            <span class="btn-icon">🛡️</span>
+            <div>
+              <strong>KARAKTER, SKIN & PEDANG</strong>
+              <small>Ganti Pria/Wanita, Armor & Senjata</small>
+            </div>
+          </button>
+
+          <button id="btn-story-modal" class="ios-btn">
+            <span class="btn-icon">📜</span>
+            <div>
+              <strong>STORY & LORE DUNIA</strong>
+              <small>Kisah Perang & Kredit Dev WAR HUNTER-X</small>
+            </div>
+          </button>
+
+          <button id="btn-menu-settings" class="ios-btn">
+            <span class="btn-icon">⚙️</span>
+            <div>
+              <strong>PENGATURAN KAMERA & GRAFIS</strong>
+              <small>FOV, Sensitivitas, Audio & Kualitas</small>
+            </div>
+          </button>
+        </nav>
+
+        <div class="pc-keybinds ios-glass">
+          <span><b>WASD</b> Gerak</span>
+          <span><b>SHIFT</b> Lari</span>
+          <span><b>SPACE</b> Jump</span>
+          <span><b>LMB</b> Tebas</span>
+          <span><b>Q / E / V</b> Jurus</span>
+          <span><b>1 / 2</b> Makanan & Darah</span>
+          <span><b>M</b> Peta</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. IN-GAME HUD (iOS Full Color Glassmorphism) -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Profile, HP, Stamina, XP -->
+    <div class="hud-profile ios-glass">
+      <div class="hud-avatar-ring" id="hud-avatar-icon">⚔️</div>
+      <div class="hud-bars">
+        <div class="hud-name-line">
+          <strong id="hud-player-name">Ashen Hunter</strong>
+          <span class="lv-pill" id="hud-level">LV 1</span>
+          <span class="zone-tag" id="hud-zone">Hell Valley</span>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-track hp">
+            <div id="hud-hp-fill" class="bar-fill" style="width: 100%"></div>
+            <span id="hud-hp-text">120 / 120 HP</span>
+          </div>
+          <div class="bar-track stamina">
+            <div id="hud-stamina-fill" class="bar-fill" style="width: 100%"></div>
+            <span id="hud-stamina-text">100 STAMINA</span>
+          </div>
+          <div class="bar-track xp">
+            <div id="hud-xp-fill" class="bar-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Right: Quick Menu & Circular Minimap -->
+    <div class="hud-right-cluster">
+      <div class="hud-toolbar ios-glass">
+        <button class="tool-btn blue" data-panel="panel-map" title="Open World Map (M)">🗺️</button>
+        <button class="tool-btn purple" data-panel="panel-wardrobe" title="Skin & Pedang (C)">🛡️</button>
+        <button class="tool-btn orange" data-panel="panel-supply" title="Supply & Tas (I)">🎒</button>
+        <button class="tool-btn green" data-panel="panel-profile" title="Profil Akun">👤</button>
+        <button id="btn-mute-toggle" class="tool-btn" title="Audio">🔊</button>
+        <button id="btn-pause" class="tool-btn red" title="Pause (ESC)">⏸️</button>
+      </div>
+
+      <div class="minimap-ring">
+        <canvas id="minimap-canvas" width="164" height="164"></canvas>
+        <span class="compass-n">N</span>
+      </div>
+      <div id="clock-widget" class="ios-glass time-badge">12:00 • DAY</div>
+    </div>
+
+    <!-- Left Quest Card -->
+    <div class="hud-quest ios-glass">
+      <div class="q-badge">
+        <span class="pulse-dot"></span>
+        <span id="tracker-type">MAIN STORY QUEST</span>
+      </div>
+      <h4 id="tracker-title">Memuat Misi...</h4>
+      <p id="tracker-desc">Jelajahi dunia terbuka.</p>
+      <div id="tracker-progress" class="q-prog">0 / 3</div>
+    </div>
+
+    <!-- Boss Health Bar -->
+    <div id="boss-hud" class="hud-boss ios-glass hidden">
+      <div class="boss-row">
+        <span id="boss-name">IGNIS, OVERLORD OF ASH</span>
+        <span id="boss-hp-num">800 / 800</span>
+      </div>
+      <div class="boss-track">
+        <div id="boss-hp-fill" class="boss-fill"></div>
+      </div>
+    </div>
+
+    <!-- NPC Prompt -->
+    <div id="interact-prompt" class="hud-prompt ios-glass hidden">
+      <kbd>F</kbd>
+      <span id="interact-text">Bicara dengan NPC</span>
+    </div>
+
+    <!-- Bottom Action Dock: Jurus & Supply (Makanan & Darah) -->
+    <div class="hud-dock ios-glass">
+      <div class="dock-slot atk">
+        <span class="s-icon">⚔️</span>
+        <kbd>LMB</kbd>
+        <small>Slash</small>
+      </div>
+      <div class="dock-slot skill1">
+        <span class="s-icon">🔥</span>
+        <div class="cd-overlay" id="cd-skill1"></div>
+        <kbd>Q</kbd>
+        <small>Lava Wave</small>
+      </div>
+      <div class="dock-slot skill2">
+        <span class="s-icon">⚡</span>
+        <div class="cd-overlay" id="cd-skill2"></div>
+        <kbd>E</kbd>
+        <small>Crimson Nova</small>
+      </div>
+      <div class="dock-slot skill3">
+        <span class="s-icon">🌪️</span>
+        <div class="cd-overlay" id="cd-skill3"></div>
+        <kbd>V</kbd>
+        <small>Blade Fury</small>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-slot supply-hp" id="btn-use-potion">
+        <span class="s-icon">🧪</span>
+        <kbd>1</kbd>
+        <small id="hud-potion-count">Darah (3)</small>
+      </div>
+      <div class="dock-slot supply-food" id="btn-use-food">
+        <span class="s-icon">🍖</span>
+        <kbd>2</kbd>
+        <small id="hud-food-count">Makanan (4)</small>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-stack"></div>
+  </div>
+
+  <!-- MODAL: EDIT PROFIL & BUAT AKUN -->
+  <div id="panel-profile" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass">
+      <div class="modal-head">
+        <div>
+          <span class="m-sub">HUNTER ACCOUNT & IDENTITY</span>
+          <h2>PROFIL AKUN HUNTER</h2>
+        </div>
+        <button class="close-btn" data-close="panel-profile">✕</button>
+      </div>
+
+      <div class="profile-form">
+        <div class="form-group">
+          <label>Nama Hunter / Username Akun</label>
+          <input type="text" id="input-player-name" class="ios-input" maxlength="20" placeholder="Masukkan nama karakter..." />
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Gender Karakter 3D</label>
+          <div class="gender-selector">
+            <button type="button" class="gender-card active" data-gender="male">
+              <span>👨</span>
+              <strong>PRIA (MALE)</strong>
+              <small>Postur Tegap & Rambut Pendek</small>
+            </button>
+            <button type="button" class="gender-card" data-gender="female">
+              <span>👩</span>
+              <strong>WANITA (FEMALE)</strong>
+              <small>Postur Ramping & Rambut Panjang</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pilih Emblem Profil</label>
+          <div class="avatar-picker" id="avatar-picker">
+            <button type="button" class="av-opt active" data-av="⚔️">⚔️</button>
+            <button type="button" class="av-opt" data-av="🔥">🔥</button>
+            <button type="button" class="av-opt" data-av="🐉">🐉</button>
+            <button type="button" class="av-opt" data-av="👑">👑</button>
+            <button type="button" class="av-opt" data-av="🐺">🐺</button>
+            <button type="button" class="av-opt" data-av="⚡">⚡</button>
+          </div>
+        </div>
+
+        <button id="btn-save-profile" class="ios-btn vibrant-blue full-w">SIMPAN AKUN & TERAPKAN KE KARAKTER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WARDROBE (SKIN ARMOR & KOLEKSI PEDANG) -->
+  <div id="panel-wardrobe" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass wide">
+      <div class="modal-head">
+        <div>
+          <span class="m-sub">CUSTOMIZATION & ARMORY</span>
+          <h2>SKIN KARAKTER & PEDANG</h2>
+        </div>
+        <button class="close-btn" data-close="panel-wardrobe">✕</button>
+      </div>
+
+      <div class="wardrobe-grid">
+        <div>
+          <h4 class="sec-label">Pilih Skin Kostum / Armor</h4>
+          <div id="skin-list" class="item-cards"></div>
+        </div>
+        <div>
+          <h4 class="sec-label">Pilih Senjata Pedang</h4>
+          <div id="sword-list" class="item-cards"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SUPPLY (MAKANAN, RAMUAN DARAH & STAMINA) -->
+  <div id="panel-supply" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass">
+      <div class="modal-head">
+        <div>
+          <span class="m-sub">PROVISIONS & SURVIVAL</span>
+          <h2>SUPPLY DARAH & MAKANAN</h2>
+        </div>
+        <button class="close-btn" data-close="panel-supply">✕</button>
+      </div>
+      <div id="supply-grid" class="supply-cards"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: OPEN WORLD MAP -->
+  <div id="panel-map" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass xwide">
+      <div class="modal-head">
+        <div>
+          <span class="m-sub">AETHELGARD OPEN WORLD ATLAS</span>
+          <h2>PETA DUNIA & TELEPORT</h2>
+        </div>
+        <button class="close-btn" data-close="panel-map">✕</button>
+      </div>
+      <div class="map-body">
+        <canvas id="worldmap-canvas" width="640" height="440"></canvas>
+        <div class="map-info-col">
+          <ul class="map-legend">
+            <li><i class="lg player"></i> Posisi Hunter Anda</li>
+            <li><i class="lg quest"></i> Lokasi Misi Aktif</li>
+            <li><i class="lg enemy"></i> Kawanan Musuh (Random)</li>
+            <li><i class="lg boss"></i> Overlord Boss</li>
+            <li><i class="lg zone"></i> Wilayah Terbuka</li>
+          </ul>
+          <div id="map-selected-info" class="info-box">
+            <h5>Klik Wilayah di Peta</h5>
+            <p>Pilih titik wilayah terbuka untuk melakukan Fast Travel instan.</p>
+          </div>
+          <button id="btn-fast-travel" class="ios-btn vibrant-blue full-w" disabled>FAST TRAVEL KE LOKASI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STORY & COPYRIGHT DEV WAR HUNTER-X -->
+  <div id="panel-story" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass">
+      <div class="modal-head">
+        <div>
+          <span class="m-sub">CHRONICLES & STUDIO CREDITS</span>
+          <h2>KISAH DUNIA WAR HUNTER-X</h2>
+        </div>
+        <button class="close-btn" data-close="panel-story">✕</button>
+      </div>
+      <div class="story-chapters">
+        <div class="chap-box">
+          <h4>Bab I: Kebangkitan dari Lembah Abu</h4>
+          <p>Setelah langit terbelah oleh kristal kuno, para monster bayangan menguasai tujuh kerajaan. Anda terpilih sebagai pewaris pedang naga untuk menyatukan kembali dunia.</p>
+        </div>
+        <div class="chap-box">
+          <h4>Bab II: Kekuatan Hunter & Supply Bertahan Hidup</h4>
+          <p>Setiap pertarungan menguras energi. Gunakan makanan panggang untuk memulihkan stamina dan ramuan merah untuk menyembuhkan luka pertempuran.</p>
+        </div>
+        <div class="dev-box">
+          <strong>Hak Cipta & Pengembang Resmi</strong>
+          <p>Dikembangkan secara eksklusif oleh <b>WAR HUNTER-X</b>. Seluruh konsep dunia, karakter, dan desain UI dilindungi hak cipta © 2026 WAR HUNTER-X.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMERA, GRAPHICS & AUDIO SETTINGS -->
+  <div id="panel-settings" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass">
+      <div class="modal-head">
+        <div>
+          <span class="m-sub">PC ENGINE CONFIGURATION</span>
+          <h2>PENGATURAN KAMERA & SISTEM</h2>
+        </div>
+        <button class="close-btn" data-close="panel-settings">✕</button>
+      </div>
+      <div class="settings-list">
+        <div class="set-row">
+          <div><strong>Jarak Kamera (Camera Distance)</strong><small>Atur seberapa jauh kamera di belakang karakter</small></div>
+          <input type="range" id="opt-cam-dist" min="4.5" max="18" step="0.5" value="8.5" />
+        </div>
+        <div class="set-row">
+          <div><strong>Field of View (FOV)</strong><small>Sudut pandang lebar layar PC (50° - 85°)</small></div>
+          <input type="range" id="opt-cam-fov" min="50" max="85" step="1" value="62" />
+        </div>
+        <div class="set-row">
+          <div><strong>Sensitivitas Mouse Kamera</strong><small>Kecepatan rotasi pandangan</small></div>
+          <input type="range" id="opt-sens" min="0.3" max="2.2" step="0.1" value="1.0" />
+        </div>
+        <div class="set-row">
+          <div><strong>Invert Sumbu Y Kamera</strong><small>Balik arah atas/bawah gerakan mouse</small></div>
+          <input type="checkbox" id="opt-invert-y" class="ios-switch" />
+        </div>
+        <div class="set-row">
+          <div><strong>Kualitas Grafis 3D</strong><small>Bayangan dinamis & resolusi render</small></div>
+          <select id="opt-quality" class="ios-select">
+            <option value="low">Low (FPS Maksimal)</option>
+            <option value="medium" selected>Medium (Seimbang)</option>
+            <option value="high">High (Ultra Shadow)</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <div><strong>Volume Audio Master</strong><small>Musik & efek suara jurus</small></div>
+          <input type="range" id="opt-volume" min="0" max="1" step="0.05" value="0.5" />
+        </div>
+        <div class="set-row">
+          <div><strong>Simpan / Reset Akun</strong><small>Penyimpanan otomatis ke PC Browser</small></div>
+          <div class="btn-row">
+            <button id="btn-save-now" class="ios-btn small vibrant-blue">SIMPAN</button>
+            <button id="btn-reset-save" class="ios-btn small vibrant-red">RESET</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NPC DIALOGUE -->
+  <div id="dialogue-modal" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass">
+      <span class="npc-tag" id="npc-role">GUARDIAN</span>
+      <h3 id="npc-name" style="margin: 8px 0;">Elder Vaelen</h3>
+      <p id="npc-text" class="dlg-body">...</p>
+      <div id="dialogue-actions" class="dlg-actions"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PAUSE -->
+  <div id="panel-pause" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass compact">
+      <h2>GAME DIJEDA</h2>
+      <p class="sub-p">WAR HUNTER-X • PC Edition</p>
+      <div class="pause-stack">
+        <button id="btn-resume" class="ios-btn vibrant-blue full-w">LANJUTKAN BERMAIN</button>
+        <button id="btn-pause-save" class="ios-btn full-w">SIMPAN PROGRES</button>
+        <button id="btn-pause-settings" class="ios-btn full-w">PENGATURAN KAMERA</button>
+        <button id="btn-to-menu" class="ios-btn vibrant-red full-w">KEMBALI KE MENU UTAMA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DEATH -->
+  <div id="panel-death" class="modal-backdrop hidden">
+    <div class="ios-modal ios-glass compact">
+      <h2 style="color:#FF3B30">HUNTER TUMBANG</h2>
+      <p class="sub-p">Gunakan makanan & ramuan darah saat bertarung agar bertahan hidup.</p>
+      <button id="btn-respawn" class="ios-btn vibrant-blue full-w">BANGKIT KEMBALI</button>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
